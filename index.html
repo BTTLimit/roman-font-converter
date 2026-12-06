@@ -192,6 +192,10 @@ button.ghost:hover{background:#212b3c}
     <input type="checkbox" id="showAll" checked>
     <span>显示全部候选词</span>
   </label>
+  <label class="ctl check">
+    <input type="checkbox" id="autoSelect" checked>
+    <span>粘贴后自动选中输出（Ctrl+C 复制）</span>
+  </label>
 </section>
 
 <section class="panel detect">
@@ -217,6 +221,7 @@ button.ghost:hover{background:#212b3c}
     <p><b>罗马数字怎么判</b>：先要求整词只含 <code>I V X L C D M</code> 且符合标准写法（如 IV、XIV、MMXXIV）；再看上下文——前/后是 Chapter、Section、War、Super Bowl、Pope、人名等，或处于 <code>I, II, III</code> 这类列表序列中，就判为罗马数字。常见英文词（mix、div、cd、dc、iv、vi 等）默认不转。</p>
     <p><b>空行处理</b>：从 B 站复制的内容常带 <code>\r\n</code>、行尾空格、零宽字符或额外空行。工具会先统一换行、去掉行尾空格和零宽字符，再按“空行处理”选项压缩空行；默认“删除空行”。</p>
     <p><b>替换字体</b>：英文、罗马数字、数字、字母数字混合串可分别选择字体，选择会自动保存在浏览器（localStorage），下次打开继续生效；“恢复内置默认”会重置字体、检测模式、空行和复选框（字体回到 数学斜体 / 等宽 Monospace / 全角 / 等宽）。混合串默认等宽。已经是伪字体的字符（如 <code>𝐵𝑒𝑡𝑡𝑒𝑟</code>、<code>𝟐𝟎𝟐𝟒</code>、<code>Ⓐ</code>）会先还原成普通字母/数字，再按当前字体设置重新转换。</p>
+    <p><b>自动选中输出</b>：勾选后，粘贴新内容会重新转换并自动选中输出框，直接按 <code>Ctrl+C</code> 即可复制；可在控制栏关闭。</p>
     <p><b>手动修正</b>：下方“检测详情”里点击任意标签即可切换判定，输出实时更新；输入内容变化后手动修正会重置。</p>
     <p><b>已知限制</b>：纯文本无法 100% 判断。“Malcolm X”“X-Men”“iPhone X”“Model X” 默认按字母处理；单字母只有 I/V/X 参与上下文加分，C/D/L/M 单字母默认按英文处理（所以 “Grade C”“Type C” 不会被误转）；“IIII” 这类非标准写法不会被识别；ↀ–ↈ 这类扩展罗马数字字符不转换。这些字符属于 SMP，B 站标题按 2 个字计，且旧设备可能显示为方框。</p>
   </div>
@@ -950,7 +955,7 @@ button.ghost:hover{background:#212b3c}
   var $ = function (id) { return document.getElementById(id); };
 
   // 版本号手动记录，构建脚本只读取，不自动生成/递增
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.1.0';
 
   var inputEl = $('input');
   var outputEl = $('output');
@@ -961,6 +966,7 @@ button.ghost:hover{background:#212b3c}
   var blankEl = $('blankMode');
   var singleEl = $('allowSingle');
   var showAllEl = $('showAll');
+  var autoSelectEl = $('autoSelect');
   var fontEnglishEl = $('fontEnglish');
   var fontRomanEl = $('fontRoman');
   var fontDigitEl = $('fontDigit');
@@ -973,6 +979,7 @@ button.ghost:hover{background:#212b3c}
   var overrides = {};
   var debounceTimer = null;
   var toastTimer = null;
+  var autoSelectPending = false;
 
   var SAMPLE = [
     'World War II (1939–1945) was the second world war.',
@@ -1048,7 +1055,8 @@ button.ghost:hover{background:#212b3c}
       mode: modeEl.value,
       blankLines: blankEl.value,
       allowSingle: singleEl.checked,
-      showAll: showAllEl.checked
+      showAll: showAllEl.checked,
+      autoSelect: autoSelectEl.checked
     };
   }
 
@@ -1074,6 +1082,7 @@ button.ghost:hover{background:#212b3c}
     blankEl.value = (s.blankLines === 'collapse' || s.blankLines === 'keep') ? s.blankLines : DEFAULT_BLANK;
     singleEl.checked = s.allowSingle !== false;
     showAllEl.checked = s.showAll !== false;
+    autoSelectEl.checked = s.autoSelect !== false;
   }
 
   function onSettingsChange() {
@@ -1093,7 +1102,8 @@ button.ghost:hover{background:#212b3c}
       mode: DEFAULT_MODE,
       blankLines: DEFAULT_BLANK,
       allowSingle: true,
-      showAll: true
+      showAll: true,
+      autoSelect: true
     });
     onSettingsChange();
     toast('已恢复内置默认');
@@ -1116,6 +1126,11 @@ button.ghost:hover{background:#212b3c}
     outputEl.value = result.output;
     renderStats(result);
     renderChips(result);
+    if (autoSelectPending) {
+      autoSelectPending = false;
+      outputEl.focus();
+      outputEl.select();
+    }
   }
 
   function renderStats(result) {
@@ -1184,10 +1199,19 @@ button.ghost:hover{background:#212b3c}
     debounceTimer = setTimeout(convertNow, 80);
   }
 
-  inputEl.addEventListener('input', function () {
+  var pastePending = false;
+  inputEl.addEventListener('paste', function () {
+    pastePending = true;
+  });
+  inputEl.addEventListener('input', function (e) {
     overrides = {};
+    var isPaste = pastePending ||
+      (e && typeof e.inputType === 'string' && e.inputType.indexOf('insertFromPaste') === 0);
+    pastePending = false;
+    if (isPaste) autoSelectPending = autoSelectEl.checked;
     schedule();
   });
+  autoSelectEl.addEventListener('change', onSettingsChange);
   fontEnglishEl.addEventListener('change', onSettingsChange);
   fontRomanEl.addEventListener('change', onSettingsChange);
   fontDigitEl.addEventListener('change', onSettingsChange);

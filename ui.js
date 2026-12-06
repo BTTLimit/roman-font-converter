@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // 版本号手动记录，构建脚本只读取，不自动生成/递增
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.1.0';
 
   var inputEl = $('input');
   var outputEl = $('output');
@@ -15,6 +15,7 @@
   var blankEl = $('blankMode');
   var singleEl = $('allowSingle');
   var showAllEl = $('showAll');
+  var autoSelectEl = $('autoSelect');
   var fontEnglishEl = $('fontEnglish');
   var fontRomanEl = $('fontRoman');
   var fontDigitEl = $('fontDigit');
@@ -27,6 +28,7 @@
   var overrides = {};
   var debounceTimer = null;
   var toastTimer = null;
+  var autoSelectPending = false;
 
   var SAMPLE = [
     'World War II (1939–1945) was the second world war.',
@@ -102,7 +104,8 @@
       mode: modeEl.value,
       blankLines: blankEl.value,
       allowSingle: singleEl.checked,
-      showAll: showAllEl.checked
+      showAll: showAllEl.checked,
+      autoSelect: autoSelectEl.checked
     };
   }
 
@@ -128,6 +131,7 @@
     blankEl.value = (s.blankLines === 'collapse' || s.blankLines === 'keep') ? s.blankLines : DEFAULT_BLANK;
     singleEl.checked = s.allowSingle !== false;
     showAllEl.checked = s.showAll !== false;
+    autoSelectEl.checked = s.autoSelect !== false;
   }
 
   function onSettingsChange() {
@@ -147,7 +151,8 @@
       mode: DEFAULT_MODE,
       blankLines: DEFAULT_BLANK,
       allowSingle: true,
-      showAll: true
+      showAll: true,
+      autoSelect: true
     });
     onSettingsChange();
     toast('已恢复内置默认');
@@ -170,6 +175,11 @@
     outputEl.value = result.output;
     renderStats(result);
     renderChips(result);
+    if (autoSelectPending) {
+      autoSelectPending = false;
+      outputEl.focus();
+      outputEl.select();
+    }
   }
 
   function renderStats(result) {
@@ -238,10 +248,19 @@
     debounceTimer = setTimeout(convertNow, 80);
   }
 
-  inputEl.addEventListener('input', function () {
+  var pastePending = false;
+  inputEl.addEventListener('paste', function () {
+    pastePending = true;
+  });
+  inputEl.addEventListener('input', function (e) {
     overrides = {};
+    var isPaste = pastePending ||
+      (e && typeof e.inputType === 'string' && e.inputType.indexOf('insertFromPaste') === 0);
+    pastePending = false;
+    if (isPaste) autoSelectPending = autoSelectEl.checked;
     schedule();
   });
+  autoSelectEl.addEventListener('change', onSettingsChange);
   fontEnglishEl.addEventListener('change', onSettingsChange);
   fontRomanEl.addEventListener('change', onSettingsChange);
   fontDigitEl.addEventListener('change', onSettingsChange);
