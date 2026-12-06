@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>罗马数字 / 英文 / 数字 字体转换器</title>
+<style>
+:root{
+  --bg:#0e1116; --panel:#151a22; --panel2:#10141b;
+  --border:#242c39; --text:#e6eaf2; --muted:#8b95a7;
+  --accent:#3d7bff; --green:#3ecf8e; --amber:#ffb454; --violet:#b08cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 20% -10%, #1a2333 0%, var(--bg) 55%);
+  color:var(--text);
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  min-height:100vh;
+  padding:26px 20px 70px;
+}
+.hero{max-width:1180px;margin:0 auto 20px}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.version{font-size:12px;color:#8fa3c4;border:1px solid #2b3648;background:#151a22;padding:4px 9px;border-radius:999px;white-space:nowrap;margin-top:6px}
+.hero h1{font-size:clamp(22px,2.4vw,32px);margin:0 0 8px;letter-spacing:.4px;font-weight:700}
+.hero h1 span{background:linear-gradient(90deg,#6ea8ff,#b08cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+.hero code{background:#1b2230;border:1px solid #2a3445;border-radius:6px;padding:2px 6px;font-size:13px}
+.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{
+  background:linear-gradient(180deg,#171d27,#141922);
+  border:1px solid var(--border);border-radius:14px;padding:14px 16px 16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.panel-head h2{font-size:14px;margin:0;font-weight:600;letter-spacing:.4px;color:#cfd8e8}
+.head-actions{display:flex;align-items:center;gap:10px}
+.stats{font-size:12px;color:var(--muted);white-space:nowrap}
+.stats b{color:#a9c4ff;font-weight:600}
+textarea{
+  width:100%;min-height:300px;resize:vertical;
+  background:#0f141c;color:var(--text);
+  border:1px solid #263042;border-radius:10px;padding:12px 14px;
+  font-size:17px;line-height:1.75;
+  font-family:"Cambria Math","Segoe UI Symbol","Noto Sans Math","Apple Symbols","STIX Two Math","DejaVu Sans",sans-serif;
+  outline:none;
+}
+textarea:focus{border-color:#3d7bff;box-shadow:0 0 0 3px rgba(61,123,255,.15)}
+textarea[readonly]{background:#0c1219}
+.row{display:flex;gap:10px;margin-top:10px}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid transparent;padding:8px 14px;font-size:13px;transition:.15s}
+button.primary{background:linear-gradient(180deg,#4a86ff,#3d6fe0);color:#fff;border-color:#5c92ff}
+button.primary:hover{filter:brightness(1.08)}
+button.ghost{background:#1b2230;color:#c9d4e6;border-color:#2b3648}
+button.ghost:hover{background:#212b3c}
+.controls{max-width:1180px;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+.fonts{max-width:1180px;margin:16px auto 0}
+.font-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:14px;align-items:end}
+.font-ctl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c2ccdc}
+.font-ctl select{background:#0f141c;color:var(--text);border:1px solid #2b3648;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;width:100%}
+.font-preview{font-style:normal;color:#8fa3c4;font-size:16px;min-height:22px;font-family:"Cambria Math","Segoe UI Symbol","Noto Sans Math",sans-serif}
+.reset-settings{align-self:end}
+@media (max-width:900px){.font-grid{grid-template-columns:1fr 1fr}.reset-settings{grid-column:1/-1}}
+@media (max-width:560px){.font-grid{grid-template-columns:1fr}}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:#c2ccdc}
+.ctl select{background:#0f141c;color:var(--text);border:1px solid #2b3648;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px}
+.ctl.check input{width:15px;height:15px;accent-color:#3d7bff}
+.detect{max-width:1180px;margin:16px auto 0}
+.hint{font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:190px;overflow:auto;padding:4px 2px 2px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border-radius:8px;
+  font-size:13px;line-height:1.2;border:1px solid #2e3a4e;
+  background:#161d28;color:#aab6c9;cursor:pointer;
+}
+.chip .tok{font-family:"Cambria Math","Segoe UI Symbol","Noto Sans Math",sans-serif;font-size:14px}
+.chip .score{font-size:11px;color:#7f8ba0;background:#0e141d;border-radius:5px;padding:1px 5px}
+.chip.roman{background:rgba(62,207,142,.12);border-color:rgba(62,207,142,.5);color:#a8f0cd}
+.chip.roman .score{color:#3ecf8e}
+.chip.eng{opacity:.85}
+.chip.overridden{outline:1px dashed var(--violet);outline-offset:1px}
+.chip:hover{transform:translateY(-1px)}
+.empty{color:var(--muted);font-size:13px;padding:6px 2px}
+.help{max-width:1180px;margin:16px auto 0}
+.help summary{cursor:pointer;font-size:14px;color:#cfd8e8;padding:4px 2px;font-weight:600}
+.help-body{color:#aab6c9;font-size:13px;line-height:1.85;padding:10px 4px 6px}
+.help-body code{background:#1b2230;border:1px solid #2a3445;border-radius:5px;padding:1px 5px;font-size:12px}
+.help-body ul{margin:8px 0 0;padding-left:20px}
+.help-body li{margin:4px 0}
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);
+  background:#1d2737;border:1px solid #33415a;color:#dfe7f5;
+  padding:9px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;
+  transition:.2s;box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){.grid{grid-template-columns:1fr}textarea{min-height:220px}}
+@media (max-width:560px){
+  body{padding:18px 12px 60px}
+  .head-actions{flex-wrap:wrap;justify-content:flex-end}
+  .stats{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-top">
+    <h1>罗马数字 / 英文 / 数字 <span>字体转换器</span></h1>
+    <span class="version" id="appVersion"></span>
+  </div>
+  <p class="sub">粘贴文本 → 数字变 <code>０１２…</code>，字母数字混合变 <code>𝙰𝟷𝚟𝟸…</code>，罗马数字变 <code>𝙸 𝚅 𝚇…</code>，其余英文变 <code>𝐴𝑏𝑐…</code>。可直接用于 B 站标题 / 简介。</p>
+</header>
+
+<main class="grid">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>输入</h2>
+      <button id="sampleBtn" class="ghost">载入示例</button>
+    </div>
+    <textarea id="input" spellcheck="false" placeholder="在此粘贴文本…"></textarea>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>输出</h2>
+      <div class="head-actions">
+        <span id="stats" class="stats"></span>
+        <button id="copyBtn" class="primary">复制结果</button>
+      </div>
+    </div>
+    <textarea id="output" readonly spellcheck="false" placeholder="转换结果会实时显示在这里"></textarea>
+    <div class="row">
+      <button id="clearBtn" class="ghost">清空</button>
+      <button id="resetBtn" class="ghost">重置手动修正</button>
+    </div>
+  </section>
+</main>
+
+<section class="panel fonts">
+  <div class="panel-head">
+    <h2>替换字体</h2>
+    <span class="hint">选择后自动保存为默认 · 混合串有独立字体选项</span>
+  </div>
+  <div class="font-grid">
+    <label class="font-ctl">
+      <span>英文</span>
+      <select id="fontEnglish"></select>
+      <em class="font-preview" id="previewEnglish"></em>
+    </label>
+    <label class="font-ctl">
+      <span>罗马数字</span>
+      <select id="fontRoman"></select>
+      <em class="font-preview" id="previewRoman"></em>
+    </label>
+    <label class="font-ctl">
+      <span>数字</span>
+      <select id="fontDigit"></select>
+      <em class="font-preview" id="previewDigit"></em>
+    </label>
+    <label class="font-ctl">
+      <span>混合（字母数字）</span>
+      <select id="fontMixed"></select>
+      <em class="font-preview" id="previewMixed"></em>
+    </label>
+    <button id="resetSettings" class="ghost reset-settings">恢复内置默认</button>
+  </div>
+</section>
+
+<section class="panel controls">
+  <label class="ctl">
+    <span>检测模式</span>
+    <select id="mode">
+      <option value="conservative">保守（只转明确上下文）</option>
+      <option value="standard" selected>标准（推荐）</option>
+      <option value="aggressive">激进（尽量都转）</option>
+    </select>
+  </label>
+  <label class="ctl">
+    <span>空行处理</span>
+    <select id="blankMode">
+      <option value="remove" selected>删除空行（默认）</option>
+      <option value="collapse">最多留一个空行</option>
+      <option value="keep">保留原样</option>
+    </select>
+  </label>
+  <label class="ctl check">
+    <input type="checkbox" id="allowSingle" checked>
+    <span>允许单字母 I / V / X … 作为罗马数字（需上下文）</span>
+  </label>
+  <label class="ctl check">
+    <input type="checkbox" id="showAll" checked>
+    <span>显示全部候选词</span>
+  </label>
+</section>
+
+<section class="panel detect">
+  <div class="panel-head">
+    <h2>检测详情</h2>
+    <span class="hint">绿 = 判为罗马数字 · 灰 = 判为英文 · 点击标签可手动切换</span>
+  </div>
+  <div id="chips" class="chips"></div>
+</section>
+
+<details class="panel help">
+  <summary>使用说明与已知限制</summary>
+  <div class="help-body">
+    <p><b>转换规则</b></p>
+    <ul>
+      <li>数字 0–9 → 全角 <code>０–９</code>（U+FF10–FF19）。</li>
+      <li>全角数字/字母（１２３、ＡＢＣ）会先归一化成普通数字/英文，再按所选字体转换。</li>
+      <li>字母数字混合串（v2、4k60、H2O、F-16、COVID-19）→ 等宽 <code>𝙰–𝚉 / 𝚊–𝚣 / 𝟶–𝟿</code>（U+1D670 起）。</li>
+      <li>判定为罗马数字的词 → 等宽 <code>𝙰–𝚉</code>（U+1D670–1D689），整词转换。</li>
+      <li>Unicode 罗马数字字符（Ⅰ–Ⅻ、Ⅼ–Ⅿ、ⅰ–ⅿ）→ 等宽；中文后接的罗马数字（进程II、第II章）也优先按罗马数字处理。</li>
+      <li>其余英文 → 数学斜体 <code>𝐴–𝑍 / 𝑎–𝑧</code>（小写 h 用 <code>ℎ</code>，因为 U+1D455 被 Unicode 保留）。</li>
+    </ul>
+    <p><b>罗马数字怎么判</b>：先要求整词只含 <code>I V X L C D M</code> 且符合标准写法（如 IV、XIV、MMXXIV）；再看上下文——前/后是 Chapter、Section、War、Super Bowl、Pope、人名等，或处于 <code>I, II, III</code> 这类列表序列中，就判为罗马数字。常见英文词（mix、div、cd、dc、iv、vi 等）默认不转。</p>
+    <p><b>空行处理</b>：从 B 站复制的内容常带 <code>\r\n</code>、行尾空格、零宽字符或额外空行。工具会先统一换行、去掉行尾空格和零宽字符，再按“空行处理”选项压缩空行；默认“删除空行”。</p>
+    <p><b>替换字体</b>：英文、罗马数字、数字、字母数字混合串可分别选择字体，选择会自动保存在浏览器（localStorage），下次打开继续生效；“恢复内置默认”会重置字体、检测模式、空行和复选框（字体回到 数学斜体 / 等宽 Monospace / 全角 / 等宽）。混合串默认等宽。已经是伪字体的字符（如 <code>𝐵𝑒𝑡𝑡𝑒𝑟</code>、<code>𝟐𝟎𝟐𝟒</code>、<code>Ⓐ</code>）会先还原成普通字母/数字，再按当前字体设置重新转换。</p>
+    <p><b>手动修正</b>：下方“检测详情”里点击任意标签即可切换判定，输出实时更新；输入内容变化后手动修正会重置。</p>
+    <p><b>已知限制</b>：纯文本无法 100% 判断。“Malcolm X”“X-Men”“iPhone X”“Model X” 默认按字母处理；单字母只有 I/V/X 参与上下文加分，C/D/L/M 单字母默认按英文处理（所以 “Grade C”“Type C” 不会被误转）；“IIII” 这类非标准写法不会被识别；ↀ–ↈ 这类扩展罗马数字字符不转换。这些字符属于 SMP，B 站标题按 2 个字计，且旧设备可能显示为方框。</p>
+  </div>
+</details>
+
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<script>/* roman-core.js — 纯逻辑，无 DOM 依赖；浏览器与 Node 通用 */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.RomanCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var FULLWIDTH_DIGITS = '０１２３４５６７８９';
+  var ROMAN_CHARS_RE = /^[IVXLCDM]+$/;
+  var ROMAN_VALUE_RE = /^M{0,4}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/;
+  var THRESHOLDS = { conservative: 5, standard: 4, aggressive: 2 };
+
+  /* Unicode 专用罗马数字字符 → 对应的 ASCII 罗马数字 */
+  var UNICODE_ROMAN = {
+    '\u2160': 'I', '\u2161': 'II', '\u2162': 'III', '\u2163': 'IV',
+    '\u2164': 'V', '\u2165': 'VI', '\u2166': 'VII', '\u2167': 'VIII',
+    '\u2168': 'IX', '\u2169': 'X', '\u216A': 'XI', '\u216B': 'XII',
+    '\u216C': 'L', '\u216D': 'C', '\u216E': 'D', '\u216F': 'M',
+    '\u2170': 'I', '\u2171': 'II', '\u2172': 'III', '\u2173': 'IV',
+    '\u2174': 'V', '\u2175': 'VI', '\u2176': 'VII', '\u2177': 'VIII',
+    '\u2178': 'IX', '\u2179': 'X', '\u217A': 'XI', '\u217B': 'XII',
+    '\u217C': 'L', '\u217D': 'C', '\u217E': 'D', '\u217F': 'M'
+  };
+
+  /* 前一个词是这些词时，后面的罗马数字可信度高 */
+  var PREV_STRONG = makeSet(
+    'chapter chapters ch chap ' +
+    'volume volumes vol vols ' +
+    'part parts pt ' +
+    'book books ' +
+    'section sections sec ' +
+    'article articles art ' +
+    'amendment amendments ' +
+    'act acts scene scenes ' +
+    'page pages p pp ' +
+    'figure figures fig figs ' +
+    'table tables plate plates pl ' +
+    'appendix appendices app ' +
+    'exhibit exhibits schedule schedules ' +
+    'item items ' +
+    'no nos num number numbers ' +
+    'episode episodes ep ' +
+    'season seasons ' +
+    'class classes grade grades ' +
+    'level levels phase phases stage stages ' +
+    'type types mark marks ' +
+    'round rounds game games pick picks ' +
+    'war wars ' +
+    'olympiad olympiads legion legions ' +
+    'dynasty dynasties republic republics empire empires ' +
+    'century centuries millennium millennia year years anniversary ' +
+    'psalm psalms canto cantos stanza stanzas verse verses line lines ' +
+    'title titles rank ranks degree degrees ' +
+    'form forms category categories group groups team teams ' +
+    'division divisions conference conferences ' +
+    'region regions zone zones sector sectors quadrant quadrants ' +
+    'layer layers tier tiers step steps style styles ' +
+    'pope popes king kings queen queens prince princes princess princesses ' +
+    'duke dukes duchess count counts countess baron baroness ' +
+    'emperor emperors empress tsar tsars pharaoh pharaohs ' +
+    'caliph caliphs sultan sultans shah shahs khan khans ' +
+    'saint st sir lord lady president senator representative ' +
+    'district circuit court bowl wrestlemania numeral numerals ' +
+    'paragraph paragraphs para clause clauses rule rules'
+  );
+
+  /* 这些词只在候选长度 >= 2 时加分：避免 Model X / Series X / Generation X 被误判 */
+  var PREV_STRONG_MULTI = makeSet(
+    'series model models version versions ver edition editions ed revision rev ' +
+    'variant variants release releases iteration iterations generation generations gen'
+  );
+
+  /* 下一个词是这些词时，前面的罗马数字可信度高 */
+  var NEXT_STRONG = makeSet(
+    'century centuries amendment amendments olympiad olympiads ' +
+    'dynasty dynasties republic empire legion ' +
+    'psalm psalms canto cantos book books ' +
+    'part parts pt chapter chapters section sections sec ' +
+    'act acts scene scenes volume volumes vol ' +
+    'episode episodes season seasons ' +
+    'game games round rounds pick picks ' +
+    'grade grades class classes level levels phase phases stage stages ' +
+    'type types mark marks ' +
+    'year years anniversary millennium ' +
+    'edition editions version versions ' +
+    'rank ranks degree degrees form forms ' +
+    'category categories group groups division divisions ' +
+    'conference conferences region regions zone zones sector sectors ' +
+    'layer layers tier tiers step steps style styles ' +
+    'variant variants release releases generation generations ' +
+    'title titles article articles schedule schedules ' +
+    'exhibit exhibits appendix appendices ' +
+    'figure figures table tables war wars numeral numerals'
+  );
+
+  /* 人名 / 王室名，后面常跟罗马数字 */
+  var NAMES = makeSet(
+    'louis henry charles elizabeth george edward william frederick ' +
+    'napoleon pius john paul benedict francis philip alfonso pedro ' +
+    'isabella victoria rama akbar alexander peter catherine nicholas ' +
+    'alexis michael gustav carl oscar leopold ferdinand joseph franz ' +
+    'wilhelm otto conrad richard james harold stephen matilda anne mary jane ' +
+    'rocky rambo apollo'
+  );
+
+  /* 本身是合法罗马数字、但在英文里更常作单词/缩写的串 */
+  var COMMON = makeSet(
+    'iv vi cd dc cm mm md mc cc ci di mi li lv lx xc xl xx xxx dd ' +
+    'civ liv div mix mil mcm mmm mmmm ccc dcc dvi cdc'
+  );
+
+  /* 夹在中文里时也不该当罗马数字的单位/缩写（CD、CM、MM…） */
+  var NON_ROMAN_UNITS = makeSet(
+    'cd dc cm mm md mc cc ci di mi li lv lx xc xl xx xxx dd ' +
+    'dvi cdc dcc ccc mcm mmm mmmm dm ml cl dl'
+  );
+
+  /* 这些中文标签后面的罗马数字可信度高：进程 IV、第 IV 章 */
+  var CJK_ROMAN_LABELS = [
+    '进程', '阶段', '流程', '工序', '步骤', '版本', '型号', '部分',
+    '回合', '关卡', '赛季', '第', '章', '卷', '部', '篇', '节',
+    '版', '期', '级', '层', '步', '轮', '代', '世', '届'
+  ];
+
+  /* 前词大写加分时忽略的常见词 */
+  var STOP = makeSet(
+    'the a an this that these those my your his her its our their ' +
+    'and or but if when while as of in on at to for from with by ' +
+    'about into over after before between under above'
+  );
+
+  function makeSet(s) {
+    return new Set(s.split(/\s+/).filter(Boolean));
+  }
+
+  /* ================= 可选字体 ================= */
+
+  function strSeq(start, n, gaps) {
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var cp = start + i;
+      out.push(String.fromCodePoint((gaps && gaps[cp]) || cp));
+    }
+    return out;
+  }
+
+  var FONT_ORDER = [
+    'italic', 'bold', 'boldItalic', 'script', 'boldScript', 'fraktur',
+    'boldFraktur', 'doubleStruck', 'sans', 'sansBold', 'sansItalic',
+    'sansBoldItalic', 'monospace', 'fullwidth', 'circled', 'negativeCircled',
+    'squared', 'negativeSquared', 'regional'
+  ];
+
+  var FONTS = {
+    italic: {
+      name: '数学斜体',
+      upper: strSeq(0x1D434, 26),
+      lower: strSeq(0x1D44E, 26, { 0x1D455: 0x210E }),
+      digits: ''
+    },
+    bold: {
+      name: '数学粗体',
+      upper: strSeq(0x1D400, 26),
+      lower: strSeq(0x1D41A, 26),
+      digits: strSeq(0x1D7CE, 10)
+    },
+    boldItalic: {
+      name: '数学粗斜体',
+      upper: strSeq(0x1D468, 26),
+      lower: strSeq(0x1D482, 26),
+      digits: ''
+    },
+    script: {
+      name: '手写体 Script',
+      upper: strSeq(0x1D49C, 26, {
+        0x1D49D: 0x212C, 0x1D4A0: 0x2130, 0x1D4A1: 0x2131, 0x1D4A3: 0x210B,
+        0x1D4A4: 0x2110, 0x1D4A7: 0x2112, 0x1D4A8: 0x2133, 0x1D4AD: 0x211B
+      }),
+      lower: strSeq(0x1D4B6, 26, {
+        0x1D4BA: 0x212F, 0x1D4BC: 0x210A, 0x1D4C4: 0x2134
+      }),
+      digits: ''
+    },
+    boldScript: {
+      name: '粗手写体',
+      upper: strSeq(0x1D4D0, 26),
+      lower: strSeq(0x1D4EA, 26),
+      digits: ''
+    },
+    fraktur: {
+      name: '哥特体 Fraktur',
+      upper: strSeq(0x1D504, 26, {
+        0x1D506: 0x212D, 0x1D50B: 0x210C, 0x1D50C: 0x2111,
+        0x1D515: 0x211C, 0x1D51D: 0x2128
+      }),
+      lower: strSeq(0x1D51E, 26),
+      digits: ''
+    },
+    boldFraktur: {
+      name: '粗哥特体',
+      upper: strSeq(0x1D56C, 26),
+      lower: strSeq(0x1D586, 26),
+      digits: ''
+    },
+    doubleStruck: {
+      name: '双线体',
+      upper: strSeq(0x1D538, 26, {
+        0x1D53A: 0x2102, 0x1D53F: 0x210D, 0x1D545: 0x2115, 0x1D547: 0x2119,
+        0x1D548: 0x211A, 0x1D549: 0x211D, 0x1D551: 0x2124
+      }),
+      lower: strSeq(0x1D552, 26),
+      digits: strSeq(0x1D7D8, 10)
+    },
+    sans: {
+      name: '无衬线',
+      upper: strSeq(0x1D5A0, 26),
+      lower: strSeq(0x1D5BA, 26),
+      digits: strSeq(0x1D7E2, 10)
+    },
+    sansBold: {
+      name: '无衬线粗体',
+      upper: strSeq(0x1D5D4, 26),
+      lower: strSeq(0x1D5EE, 26),
+      digits: strSeq(0x1D7EC, 10)
+    },
+    sansItalic: {
+      name: '无衬线斜体',
+      upper: strSeq(0x1D608, 26),
+      lower: strSeq(0x1D622, 26),
+      digits: ''
+    },
+    sansBoldItalic: {
+      name: '无衬线粗斜体',
+      upper: strSeq(0x1D63C, 26),
+      lower: strSeq(0x1D656, 26),
+      digits: ''
+    },
+    monospace: {
+      name: '等宽 Monospace ★',
+      upper: strSeq(0x1D670, 26),
+      lower: strSeq(0x1D68A, 26),
+      digits: strSeq(0x1D7F6, 10)
+    },
+    fullwidth: {
+      name: '全角',
+      upper: strSeq(0xFF21, 26),
+      lower: strSeq(0xFF41, 26),
+      digits: strSeq(0xFF10, 10)
+    },
+    circled: {
+      name: '带圈',
+      upper: strSeq(0x24B6, 26),
+      lower: strSeq(0x24D0, 26),
+      digits: Array.from('⓪①②③④⑤⑥⑦⑧⑨')
+    },
+    negativeCircled: {
+      name: '负圈',
+      upper: strSeq(0x1F150, 26),
+      lower: '',
+      digits: Array.from('⓿❶❷❸❹❺❻❼❽❾')
+    },
+    squared: {
+      name: '方框',
+      upper: strSeq(0x1F130, 26),
+      lower: '',
+      digits: ''
+    },
+    negativeSquared: {
+      name: '负方框',
+      upper: strSeq(0x1F170, 26),
+      lower: '',
+      digits: ''
+    },
+    regional: {
+      name: '区域指示符',
+      upper: strSeq(0x1F1E6, 26),
+      lower: '',
+      digits: ''
+    }
+  };
+
+  var DEFAULT_FONTS = { english: 'italic', roman: 'monospace', digit: 'fullwidth', mixed: 'monospace' };
+
+  /* 反向映射：把已经带伪字体的字符还原成普通 ASCII 字母/数字 */
+  var REVERSE_MAP = (function () {
+    var map = {};
+    function add(list, start, isDigit) {
+      if (!list) return;
+      for (var i = 0; i < list.length; i++) {
+        var ch = list[i];
+        if (!ch || map[ch]) continue;
+        map[ch] = isDigit ? String.fromCharCode(48 + i) : String.fromCharCode(start + i);
+      }
+    }
+    FONT_ORDER.forEach(function (id) {
+      var f = FONTS[id];
+      if (!f) return;
+      add(f.upper, 65, false);
+      add(f.lower, 97, false);
+      add(f.digits, 48, true);
+    });
+    return map;
+  })();
+
+  function resolveFonts(fonts) {
+    fonts = fonts || {};
+    var english = FONTS[fonts.english] || FONTS[DEFAULT_FONTS.english];
+    var roman = FONTS[fonts.roman] || FONTS[DEFAULT_FONTS.roman];
+    var digit = FONTS[fonts.digit] || FONTS[DEFAULT_FONTS.digit];
+    var mixed = FONTS[fonts.mixed] || FONTS[DEFAULT_FONTS.mixed];
+    if (!english || !english.upper) english = FONTS[DEFAULT_FONTS.english];
+    if (!roman || !roman.upper) roman = FONTS[DEFAULT_FONTS.roman];
+    if (!digit || !digit.digits) digit = FONTS[DEFAULT_FONTS.digit];
+    if (!mixed || !mixed.upper || !mixed.digits) mixed = FONTS[DEFAULT_FONTS.mixed];
+    return { english: english, roman: roman, digit: digit, mixed: mixed };
+  }
+
+  function mapLetter(ch, font) {
+    var c = ch.charCodeAt(0);
+    if (c >= 65 && c <= 90) {
+      if (font.upper) return font.upper[c - 65];
+    } else if (c >= 97 && c <= 122) {
+      var lower = (font.lower && font.lower.length) ? font.lower : font.upper;
+      if (lower) return lower[c - 97];
+    }
+    return ch;
+  }
+
+  function mapRoman(ch, font) {
+    var up = ch.toUpperCase();
+    var c = up.charCodeAt(0);
+    if (c >= 65 && c <= 90 && font.upper) return font.upper[c - 65];
+    return ch;
+  }
+
+  function mapDigit(ch, font) {
+    if (font.digits && font.digits.length) return font.digits[ch.charCodeAt(0) - 48];
+    return ch;
+  }
+
+  function previewFont(id, kind) {
+    var f = FONTS[id];
+    if (!f) return '';
+    if (kind === 'digit') return (f.digits || []).slice(0, 6).join('');
+    if (kind === 'mixed') {
+      return (f.upper ? f.upper[0] : '') + (f.digits ? f.digits[1] : '');
+    }
+    if (kind === 'roman') {
+      if (!f.upper) return '';
+      return (f.upper[8] || '') + (f.upper[21] || '') + (f.upper[23] || '');
+    }
+    var u = f.upper || [];
+    var l = (f.lower && f.lower.length) ? f.lower : u;
+    return (u[0] || '') + (l[1] || '') + (l[2] || '');
+  }
+
+  function isDigitCode(c) { return c >= 48 && c <= 57; }
+  function isUpperCode(c) { return c >= 65 && c <= 90; }
+  function isLowerCode(c) { return c >= 97 && c <= 122; }
+  function isAlnumCode(c) { return isDigitCode(c) || isUpperCode(c) || isLowerCode(c); }
+  function isAlnumToken(t) { return t.type === 'word' || t.type === 'num' || t.type === 'mix'; }
+
+  function tokenTypeOf(raw) {
+    if (/^[0-9]+$/.test(raw)) return 'num';
+    if (/^[A-Za-z]+$/.test(raw)) return 'word';
+    return 'mix';
+  }
+
+  /* 把 A-1 / F-16 / COVID-19 / v2.1 这类“字母+分隔+数字”的串并成一个混合 token */
+  function isMixSep(sep, prevTok, nextTok) {
+    if (sep.type !== 'other') return false;
+    if (sep.text === '-') return true;
+    if (sep.text === '.') {
+      var a = prevTok.text.slice(-1);
+      var b = nextTok.text.charAt(0);
+      return /[0-9]/.test(a) && /[0-9]/.test(b);
+    }
+    return false;
+  }
+
+  function mergeMixedRuns(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (isAlnumToken(t) && i + 2 < list.length &&
+          isAlnumToken(list[i + 2]) && isMixSep(list[i + 1], t, list[i + 2])) {
+        var parts = [t.text];
+        var j = i;
+        while (j + 2 < list.length &&
+               isAlnumToken(list[j + 2]) && isMixSep(list[j + 1], list[j], list[j + 2])) {
+          parts.push(list[j + 1].text, list[j + 2].text);
+          j += 2;
+        }
+        var joined = parts.join('');
+        if (/[A-Za-z]/.test(joined) && /[0-9]/.test(joined)) {
+          out.push({ type: 'mix', text: joined, start: t.start, end: list[j].end });
+          i = j;
+          continue;
+        }
+      }
+      out.push(t);
+    }
+    return out;
+  }
+
+  /* 空格分隔的混合规格：4K 60、v2 60fps 等整体等宽 */
+  function mergeSpaceMixed(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (t.type === 'mix') {
+        var parts = [t.text];
+        var j = i;
+        while (j + 2 < list.length &&
+               list[j + 1].type === 'other' && /^[ \t]+$/.test(list[j + 1].text) &&
+               (list[j + 2].type === 'num' || list[j + 2].type === 'mix')) {
+          parts.push(list[j + 1].text, list[j + 2].text);
+          j += 2;
+        }
+        if (j > i) {
+          out.push({ type: 'mix', text: parts.join(''), start: t.start, end: list[j].end });
+          i = j;
+          continue;
+        }
+      }
+      out.push(t);
+    }
+    return out;
+  }
+
+  function tokenize(text) {
+    var tokens = [];
+    var i = 0;
+    while (i < text.length) {
+      var code = text.charCodeAt(i);
+      var j;
+      if (isAlnumCode(code)) {
+        j = i + 1;
+        while (j < text.length && isAlnumCode(text.charCodeAt(j))) j++;
+        var raw = text.slice(i, j);
+        tokens.push({ type: tokenTypeOf(raw), text: raw, start: i, end: j });
+        i = j;
+      } else if (UNICODE_ROMAN[text.charAt(i)]) {
+        j = i + 1;
+        while (j < text.length && UNICODE_ROMAN[text.charAt(j)]) j++;
+        tokens.push({ type: 'romanish', text: text.slice(i, j), start: i, end: j });
+        i = j;
+      } else {
+        j = i + 1;
+        while (j < text.length && !isAlnumCode(text.charCodeAt(j)) && !UNICODE_ROMAN[text.charAt(j)]) j++;
+        tokens.push({ type: 'other', text: text.slice(i, j), start: i, end: j });
+        i = j;
+      }
+    }
+    return mergeSpaceMixed(mergeMixedRuns(tokens));
+  }
+
+  /* 清理从 B 站复制来的文本：CRLF、行尾空格、零宽字符、空行 */
+  function prepareText(text, blankMode) {
+    var t = String(text == null ? '' : text);
+    t = Array.from(t).map(function (ch) { return REVERSE_MAP[ch] || ch; }).join('');
+    t = t.replace(/[\uFF10-\uFF19]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFF10 + 48);
+    });
+    t = t.replace(/[\uFF21-\uFF3A]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFF21 + 65);
+    });
+    t = t.replace(/[\uFF41-\uFF5A]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFF41 + 97);
+    });
+    t = t.replace(/\r\n?/g, '\n');
+    t = t.replace(/\u00A0/g, ' ');
+    t = t.replace(/[\u200B-\u200D\uFEFF]/g, '');
+    t = t.replace(/[ \t]+$/gm, '');
+    if (blankMode === 'remove') {
+      t = t.replace(/\n{2,}/g, '\n');
+    } else if (blankMode === 'collapse') {
+      t = t.replace(/\n{3,}/g, '\n\n');
+    }
+    if (blankMode === 'remove' || blankMode === 'collapse') {
+      t = t.replace(/^\n+/, '').replace(/\n+$/, '');
+    }
+    return t;
+  }
+
+  function analyze(text, options) {
+    options = options || {};
+    var mode = options.mode || 'standard';
+    var allowSingle = options.allowSingle !== false;
+    var overrides = options.overrides || {};
+    var threshold = THRESHOLDS[mode] || THRESHOLDS.standard;
+    var blankMode = options.blankLines || 'remove';
+    if (blankMode !== 'remove' && blankMode !== 'collapse' && blankMode !== 'keep') blankMode = 'remove';
+
+    var fonts = resolveFonts(options.fonts);
+    var prepared = prepareText(text, blankMode);
+    var tokens = tokenize(prepared);
+    var words = [];
+    tokens.forEach(function (t) {
+      if (t.type !== 'word') return;
+      words.push({
+        text: t.text,
+        start: t.start,
+        end: t.end,
+        wordIndex: words.length,
+        candidate: false,
+        isRoman: false,
+        score: 0,
+        reasons: [],
+        overridden: false,
+        seq: false,
+        strong: false,
+        baseScore: 0
+      });
+    });
+
+    var uppers = words.map(function (w) { return w.text.toUpperCase(); });
+
+    words.forEach(function (w, i) {
+      var upper = uppers[i];
+      if (!(upper.length > 0 && ROMAN_CHARS_RE.test(upper) && ROMAN_VALUE_RE.test(upper))) return;
+      w.candidate = true;
+
+      var prevW = i > 0 ? words[i - 1] : null;
+      var nextW = i < words.length - 1 ? words[i + 1] : null;
+      var prev = prevW ? prevW.text.toLowerCase() : '';
+      var next = nextW ? nextW.text.toLowerCase() : '';
+
+      var score = 2;
+      var reasons = ['合法罗马数字'];
+      if (w.text === upper) {
+        score += 1;
+      } else {
+        score -= 2;
+        reasons.push('小写');
+      }
+      if (w.text.length >= 2) {
+        score += 1;
+      } else {
+        score -= 2;
+        reasons.push('单字母');
+      }
+
+      var allowContext = !(w.text.length === 1 && !/[IVX]/.test(upper));
+      if (allowContext && prev && PREV_STRONG.has(prev)) { score += 4; w.strong = true; reasons.push('前文「' + prev + '」'); }
+      if (allowContext && prev && w.text.length >= 2 && PREV_STRONG_MULTI.has(prev)) { score += 4; w.strong = true; reasons.push('前文「' + prev + '」'); }
+      if (allowContext && next && NEXT_STRONG.has(next)) { score += 4; w.strong = true; reasons.push('后文「' + next + '」'); }
+      if (allowContext && prev && NAMES.has(prev)) { score += 3; w.strong = true; reasons.push('人名「' + prev + '」'); }
+      if (prevW && /^[A-Z]/.test(prevW.text) && prevW.text.length > 1 && !STOP.has(prev)) {
+        score += 2;
+        reasons.push('前词大写');
+      }
+
+      // 中文后面直接跟的罗马数字：进程II、第II章 等
+      var before = prepared.slice(0, w.start).replace(/[ \t]+$/, '');
+      if (/[\u3400-\u9FFF\uF900-\uFAFF]/.test(before.slice(-1))) {
+        score += 2;
+        reasons.push('中文后接');
+      }
+
+      // 中文标签（进程、第、章…）后面的罗马数字：允许有空格，如“进程 IV”
+      var labelHit = CJK_ROMAN_LABELS.some(function (label) { return before.endsWith(label); });
+      var singleRomanOk = w.text.length >= 2 || /^[IVX]$/i.test(w.text);
+      if (labelHit && singleRomanOk && !NON_ROMAN_UNITS.has(w.text.toLowerCase())) {
+        score += 2;
+        w.strong = true;
+        reasons.push('中文标签');
+      }
+
+      // 中文夹注、且两侧都没有空格：第X章、第IV章、进程Ⅱ
+      var beforeChar = prepared.charAt(w.start - 1);
+      var afterChar = prepared.charAt(w.end);
+      var cjk = /[\u3400-\u9FFF\uF900-\uFAFF]/;
+      if (cjk.test(beforeChar) && cjk.test(afterChar) &&
+          !NON_ROMAN_UNITS.has(w.text.toLowerCase()) &&
+          (w.text.length >= 2 || /^[IVX]$/i.test(w.text))) {
+        score += 4;
+        w.strong = true;
+        reasons.push('中文夹注');
+      }
+
+      w.baseScore = score;
+      w.reasons = reasons;
+    });
+
+    // 列表序列：I, II, III / I. II. III. / IV–V 等
+    var run = [];
+    function flushRun() {
+      if (run.length >= 2) {
+        var hasAnchor = run.some(function (w) {
+          return w.text.length >= 2 && !COMMON.has(w.text.toLowerCase());
+        });
+        if (hasAnchor) run.forEach(function (w) { w.seq = true; });
+      }
+      run = [];
+    }
+    words.forEach(function (w) {
+      if (!w.candidate) { flushRun(); return; }
+      if (run.length === 0) { run.push(w); return; }
+      var prev = run[run.length - 1];
+      var gap = prepared.slice(prev.end, w.start);
+      var ok = gap.length <= 12 &&
+        /^[\s,;./、，·\-–—:]+$/.test(gap) &&
+        /[,;./、，·\-–—:]/.test(gap) &&
+        !(w.text === 'I' && gap.indexOf('.') !== -1); // "II. I think" 是句子边界，不是列表
+      if (ok) {
+        run.push(w);
+      } else {
+        flushRun();
+        run.push(w);
+      }
+    });
+    flushRun();
+
+    words.forEach(function (w) {
+      if (!w.candidate) return;
+      var score = w.baseScore;
+      if (w.seq) { score += 3; w.reasons.push('列表序列'); }
+      if (COMMON.has(w.text.toLowerCase())) {
+        score -= (w.strong || w.seq) ? 1 : 6;
+        w.reasons.push('常用词/缩写');
+      }
+      if (!allowSingle && w.text.length === 1) {
+        score = -99;
+        w.reasons.push('单字母已禁用');
+      }
+      w.score = score;
+      w.isRoman = score >= threshold;
+    });
+
+    // 手动修正
+    words.forEach(function (w) {
+      if (Object.prototype.hasOwnProperty.call(overrides, w.wordIndex)) {
+        w.isRoman = !!overrides[w.wordIndex];
+        w.overridden = true;
+      }
+    });
+
+    var decisions = words.map(function (w) { return !!w.isRoman; });
+    return {
+      tokens: tokens,
+      words: words,
+      decisions: decisions,
+      threshold: threshold,
+      mode: mode,
+      allowSingle: allowSingle,
+      blankLines: blankMode,
+      fonts: fonts,
+      source: prepared
+    };
+  }
+
+  function render(tokens, decisions, fonts) {
+    fonts = fonts || resolveFonts(null);
+    var out = '';
+    var wi = 0;
+    for (var k = 0; k < tokens.length; k++) {
+      var t = tokens[k];
+      if (t.type === 'num') {
+        for (var a = 0; a < t.text.length; a++) out += mapDigit(t.text.charAt(a), fonts.digit);
+      } else if (t.type === 'mix') {
+        for (var m = 0; m < t.text.length; m++) {
+          var mc = t.text.charAt(m);
+          out += isDigitCode(mc.charCodeAt(0))
+            ? mapDigit(mc, fonts.mixed)
+            : mapLetter(mc, fonts.mixed);
+        }
+      } else if (t.type === 'romanish') {
+        for (var r = 0; r < t.text.length; r++) {
+          var seq = UNICODE_ROMAN[t.text.charAt(r)] || '';
+          for (var q = 0; q < seq.length; q++) out += mapRoman(seq.charAt(q), fonts.roman);
+        }
+      } else if (t.type === 'word') {
+        var roman = decisions[wi++];
+        for (var b = 0; b < t.text.length; b++) {
+          var ch = t.text.charAt(b);
+          out += roman ? mapRoman(ch, fonts.roman) : mapLetter(ch, fonts.english);
+        }
+      } else {
+        out += t.text;
+      }
+    }
+    return out;
+  }
+
+  function convert(text, options) {
+    var analysis = analyze(text, options || {});
+    var output = render(analysis.tokens, analysis.decisions, analysis.fonts);
+    analysis.output = output;
+    var digitCount = 0;
+    analysis.tokens.forEach(function (t) {
+      if (t.type !== 'num' && t.type !== 'mix') return;
+      for (var i = 0; i < t.text.length; i++) {
+        if (isDigitCode(t.text.charCodeAt(i))) digitCount++;
+      }
+    });
+    analysis.counts = {
+      roman: analysis.words.filter(function (w) { return w.isRoman; }).length +
+        analysis.tokens.filter(function (t) { return t.type === 'romanish'; }).length,
+      unicodeRoman: analysis.tokens.filter(function (t) { return t.type === 'romanish'; }).length,
+      english: analysis.words.filter(function (w) { return !w.isRoman; }).length,
+      mixed: analysis.tokens.filter(function (t) { return t.type === 'mix'; }).length,
+      digits: digitCount
+    };
+    return { output: output, analysis: analysis };
+  }
+
+  return {
+    convert: convert,
+    analyze: analyze,
+    tokenize: tokenize,
+    prepareText: prepareText,
+    previewFont: previewFont,
+    FONTS: FONTS,
+    FONT_ORDER: FONT_ORDER,
+    DEFAULT_FONTS: DEFAULT_FONTS,
+    THRESHOLDS: THRESHOLDS
+  };
+});
+</script>
+<script>(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 版本号手动记录，构建脚本只读取，不自动生成/递增
+  var APP_VERSION = '1.0.0';
+
+  var inputEl = $('input');
+  var outputEl = $('output');
+  var chipsEl = $('chips');
+  var statsEl = $('stats');
+  var toastEl = $('toast');
+  var modeEl = $('mode');
+  var blankEl = $('blankMode');
+  var singleEl = $('allowSingle');
+  var showAllEl = $('showAll');
+  var fontEnglishEl = $('fontEnglish');
+  var fontRomanEl = $('fontRoman');
+  var fontDigitEl = $('fontDigit');
+  var fontMixedEl = $('fontMixed');
+  var previewEnglishEl = $('previewEnglish');
+  var previewRomanEl = $('previewRoman');
+  var previewDigitEl = $('previewDigit');
+  var previewMixedEl = $('previewMixed');
+
+  var overrides = {};
+  var debounceTimer = null;
+  var toastTimer = null;
+
+  var SAMPLE = [
+    'World War II (1939–1945) was the second world war.',
+    'Chapter IV, Section 3 explains the rule; see also Act V, Scene III.',
+    'Louis XIV, Henry VIII and Elizabeth II are common examples.',
+    'Super Bowl LVII, Psalm XXIII, Amendment XIV, Model III, Series IV.',
+    'In HTML, <div> is a tag; the CD player and the DC motor are different.',
+    'Mix the ingredients. I think I am right, but Malcolm X and Project X are names.',
+    'Model X costs $3.14 in 2024 — also try 3.14159 and 100%.',
+    '版本 v2.1，分辨率 4K 60，接口 USB-C 3.0。',
+    '第Ⅱ章，阶段Ⅲ，进程Ⅱ；第2章，阶段3，进程2。',
+    'I, II, III, IV, V, VI, VII, VIII, IX, X'
+  ].join('\n');
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1600);
+  }
+
+  var STORAGE_KEY = 'roman-font-converter.settings.v1';
+  var DEFAULT_MODE = 'standard';
+  var DEFAULT_BLANK = 'remove';
+
+  function fillFontSelect(select, kind) {
+    RomanCore.FONT_ORDER.forEach(function (id) {
+      var f = RomanCore.FONTS[id];
+      if (!f) return;
+      if (kind === 'digit') {
+        if (!f.digits || !f.digits.length) return;
+      } else if (kind === 'mixed') {
+        if (!f.upper || !f.upper.length || !f.digits || !f.digits.length) return;
+      } else if (!f.upper || !f.upper.length) {
+        return;
+      }
+      var opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = f.name + ((kind === 'english' || kind === 'mixed') && (!f.lower || !f.lower.length) ? '（仅大写）' : '');
+      select.appendChild(opt);
+    });
+  }
+
+  function setFontSelect(select, id, kind) {
+    var fallback = kind === 'mixed' ? RomanCore.DEFAULT_FONTS.mixed
+      : kind === 'digit' ? RomanCore.DEFAULT_FONTS.digit
+      : (kind === 'roman' ? RomanCore.DEFAULT_FONTS.roman : RomanCore.DEFAULT_FONTS.english);
+    function valid(x) {
+      var f = RomanCore.FONTS[x];
+      if (!f) return false;
+      if (kind === 'digit') return !!(f.digits && f.digits.length);
+      if (kind === 'mixed') return !!(f.upper && f.upper.length && f.digits && f.digits.length);
+      return !!(f.upper && f.upper.length);
+    }
+    select.value = valid(id) ? id : fallback;
+  }
+
+  function updatePreviews() {
+    previewEnglishEl.textContent = RomanCore.previewFont(fontEnglishEl.value, 'english');
+    previewRomanEl.textContent = RomanCore.previewFont(fontRomanEl.value, 'roman');
+    previewDigitEl.textContent = RomanCore.previewFont(fontDigitEl.value, 'digit');
+    previewMixedEl.textContent = RomanCore.previewFont(fontMixedEl.value, 'mixed');
+  }
+
+  function currentSettings() {
+    return {
+      fonts: {
+        english: fontEnglishEl.value,
+        roman: fontRomanEl.value,
+        digit: fontDigitEl.value,
+        mixed: fontMixedEl.value
+      },
+      mode: modeEl.value,
+      blankLines: blankEl.value,
+      allowSingle: singleEl.checked,
+      showAll: showAllEl.checked
+    };
+  }
+
+  function saveSettings() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentSettings())); } catch (e) {}
+  }
+
+  function loadSettings() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function applySettings(s) {
+    s = s || {};
+    var f = s.fonts || {};
+    setFontSelect(fontEnglishEl, f.english || RomanCore.DEFAULT_FONTS.english, 'english');
+    setFontSelect(fontRomanEl, f.roman || RomanCore.DEFAULT_FONTS.roman, 'roman');
+    setFontSelect(fontDigitEl, f.digit || RomanCore.DEFAULT_FONTS.digit, 'digit');
+    setFontSelect(fontMixedEl, f.mixed || RomanCore.DEFAULT_FONTS.mixed, 'mixed');
+    modeEl.value = (s.mode === 'conservative' || s.mode === 'aggressive') ? s.mode : DEFAULT_MODE;
+    blankEl.value = (s.blankLines === 'collapse' || s.blankLines === 'keep') ? s.blankLines : DEFAULT_BLANK;
+    singleEl.checked = s.allowSingle !== false;
+    showAllEl.checked = s.showAll !== false;
+  }
+
+  function onSettingsChange() {
+    updatePreviews();
+    saveSettings();
+    convertNow();
+  }
+
+  function resetSettings() {
+    applySettings({
+      fonts: {
+        english: RomanCore.DEFAULT_FONTS.english,
+        roman: RomanCore.DEFAULT_FONTS.roman,
+        digit: RomanCore.DEFAULT_FONTS.digit,
+        mixed: RomanCore.DEFAULT_FONTS.mixed
+      },
+      mode: DEFAULT_MODE,
+      blankLines: DEFAULT_BLANK,
+      allowSingle: true,
+      showAll: true
+    });
+    onSettingsChange();
+    toast('已恢复内置默认');
+  }
+
+  function convertNow() {
+    var text = inputEl.value;
+    var result = RomanCore.convert(text, {
+      mode: modeEl.value,
+      blankLines: blankEl.value,
+      allowSingle: singleEl.checked,
+      fonts: {
+        english: fontEnglishEl.value,
+        roman: fontRomanEl.value,
+        digit: fontDigitEl.value,
+        mixed: fontMixedEl.value
+      },
+      overrides: overrides
+    });
+    outputEl.value = result.output;
+    renderStats(result);
+    renderChips(result);
+  }
+
+  function renderStats(result) {
+    var a = result.analysis;
+    var c = a.counts;
+    statsEl.innerHTML = '罗马数字 <b>' + c.roman + '</b> · 英文词 <b>' + c.english +
+      '</b> · 混合 <b>' + c.mixed + '</b> · 数字 <b>' + c.digits +
+      '</b> · 输出 <b>' + a.output.length + '</b> 字符';
+  }
+
+  function renderChips(result) {
+    var a = result.analysis;
+    var list = a.words.filter(function (w) { return w.candidate; });
+    if (!showAllEl.checked) {
+      list = list.filter(function (w) {
+        return w.overridden || (w.score >= 0 && w.score <= 5);
+      });
+    }
+
+    chipsEl.innerHTML = '';
+    if (!list.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = '没有候选罗马数字。';
+      chipsEl.appendChild(empty);
+      return;
+    }
+
+    var frag = document.createDocumentFragment();
+    list.forEach(function (w) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip ' + (w.isRoman ? 'roman' : 'eng') + (w.overridden ? ' overridden' : '');
+
+      var before = a.source.slice(Math.max(0, w.start - 6), w.start);
+      var after = a.source.slice(w.end, Math.min(a.source.length, w.end + 6));
+      chip.title = '…' + before + '【' + w.text + '】' + after + '…\n分数 ' + w.score +
+        (w.reasons.length ? '：' + w.reasons.join('、') : '') +
+        (w.overridden ? '\n（已手动修正，点击恢复自动判定）' : '\n点击切换判定');
+
+      var tok = document.createElement('span');
+      tok.className = 'tok';
+      tok.textContent = w.text;
+
+      var sc = document.createElement('span');
+      sc.className = 'score';
+      sc.textContent = (w.isRoman ? '✓' : '·') + ' ' + w.score;
+
+      chip.appendChild(tok);
+      chip.appendChild(sc);
+      chip.addEventListener('click', function () {
+        if (Object.prototype.hasOwnProperty.call(overrides, w.wordIndex)) {
+          delete overrides[w.wordIndex];
+        } else {
+          overrides[w.wordIndex] = !w.isRoman;
+        }
+        convertNow();
+      });
+      frag.appendChild(chip);
+    });
+    chipsEl.appendChild(frag);
+  }
+
+  function schedule() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(convertNow, 80);
+  }
+
+  inputEl.addEventListener('input', function () {
+    overrides = {};
+    schedule();
+  });
+  fontEnglishEl.addEventListener('change', onSettingsChange);
+  fontRomanEl.addEventListener('change', onSettingsChange);
+  fontDigitEl.addEventListener('change', onSettingsChange);
+  fontMixedEl.addEventListener('change', onSettingsChange);
+  modeEl.addEventListener('change', onSettingsChange);
+  blankEl.addEventListener('change', onSettingsChange);
+  singleEl.addEventListener('change', onSettingsChange);
+  showAllEl.addEventListener('change', onSettingsChange);
+
+  $('copyBtn').addEventListener('click', function () {
+    var text = outputEl.value;
+    if (!text) { toast('没有可复制的内容'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('已复制'); }, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  function fallbackCopy() {
+    outputEl.focus();
+    outputEl.select();
+    try { document.execCommand('copy'); toast('已复制'); }
+    catch (e) { toast('复制失败，请手动选择'); }
+  }
+
+  $('sampleBtn').addEventListener('click', function () {
+    inputEl.value = SAMPLE;
+    overrides = {};
+    convertNow();
+  });
+
+  $('clearBtn').addEventListener('click', function () {
+    inputEl.value = '';
+    overrides = {};
+    convertNow();
+  });
+
+  $('resetBtn').addEventListener('click', function () {
+    overrides = {};
+    convertNow();
+    toast('已重置手动修正');
+  });
+
+  $('resetSettings').addEventListener('click', resetSettings);
+
+  fillFontSelect(fontEnglishEl, 'english');
+  fillFontSelect(fontRomanEl, 'roman');
+  fillFontSelect(fontDigitEl, 'digit');
+  fillFontSelect(fontMixedEl, 'mixed');
+
+  applySettings(loadSettings());
+
+  var versionEl = $('appVersion');
+  if (versionEl) versionEl.textContent = 'v' + APP_VERSION;
+
+  if (typeof location !== 'undefined' && location.hash === '#demo') {
+    inputEl.value = SAMPLE;
+  }
+
+  updatePreviews();
+  convertNow();
+})();
+</script>
+</body>
+</html>

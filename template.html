@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>罗马数字 / 英文 / 数字 字体转换器</title>
+<style>
+:root{
+  --bg:#0e1116; --panel:#151a22; --panel2:#10141b;
+  --border:#242c39; --text:#e6eaf2; --muted:#8b95a7;
+  --accent:#3d7bff; --green:#3ecf8e; --amber:#ffb454; --violet:#b08cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 20% -10%, #1a2333 0%, var(--bg) 55%);
+  color:var(--text);
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  min-height:100vh;
+  padding:26px 20px 70px;
+}
+.hero{max-width:1180px;margin:0 auto 20px}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.version{font-size:12px;color:#8fa3c4;border:1px solid #2b3648;background:#151a22;padding:4px 9px;border-radius:999px;white-space:nowrap;margin-top:6px}
+.hero h1{font-size:clamp(22px,2.4vw,32px);margin:0 0 8px;letter-spacing:.4px;font-weight:700}
+.hero h1 span{background:linear-gradient(90deg,#6ea8ff,#b08cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+.hero code{background:#1b2230;border:1px solid #2a3445;border-radius:6px;padding:2px 6px;font-size:13px}
+.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{
+  background:linear-gradient(180deg,#171d27,#141922);
+  border:1px solid var(--border);border-radius:14px;padding:14px 16px 16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.panel-head h2{font-size:14px;margin:0;font-weight:600;letter-spacing:.4px;color:#cfd8e8}
+.head-actions{display:flex;align-items:center;gap:10px}
+.stats{font-size:12px;color:var(--muted);white-space:nowrap}
+.stats b{color:#a9c4ff;font-weight:600}
+textarea{
+  width:100%;min-height:300px;resize:vertical;
+  background:#0f141c;color:var(--text);
+  border:1px solid #263042;border-radius:10px;padding:12px 14px;
+  font-size:17px;line-height:1.75;
+  font-family:"Cambria Math","Segoe UI Symbol","Noto Sans Math","Apple Symbols","STIX Two Math","DejaVu Sans",sans-serif;
+  outline:none;
+}
+textarea:focus{border-color:#3d7bff;box-shadow:0 0 0 3px rgba(61,123,255,.15)}
+textarea[readonly]{background:#0c1219}
+.row{display:flex;gap:10px;margin-top:10px}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid transparent;padding:8px 14px;font-size:13px;transition:.15s}
+button.primary{background:linear-gradient(180deg,#4a86ff,#3d6fe0);color:#fff;border-color:#5c92ff}
+button.primary:hover{filter:brightness(1.08)}
+button.ghost{background:#1b2230;color:#c9d4e6;border-color:#2b3648}
+button.ghost:hover{background:#212b3c}
+.controls{max-width:1180px;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+.fonts{max-width:1180px;margin:16px auto 0}
+.font-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:14px;align-items:end}
+.font-ctl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c2ccdc}
+.font-ctl select{background:#0f141c;color:var(--text);border:1px solid #2b3648;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;width:100%}
+.font-preview{font-style:normal;color:#8fa3c4;font-size:16px;min-height:22px;font-family:"Cambria Math","Segoe UI Symbol","Noto Sans Math",sans-serif}
+.reset-settings{align-self:end}
+@media (max-width:900px){.font-grid{grid-template-columns:1fr 1fr}.reset-settings{grid-column:1/-1}}
+@media (max-width:560px){.font-grid{grid-template-columns:1fr}}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:#c2ccdc}
+.ctl select{background:#0f141c;color:var(--text);border:1px solid #2b3648;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px}
+.ctl.check input{width:15px;height:15px;accent-color:#3d7bff}
+.detect{max-width:1180px;margin:16px auto 0}
+.hint{font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:190px;overflow:auto;padding:4px 2px 2px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border-radius:8px;
+  font-size:13px;line-height:1.2;border:1px solid #2e3a4e;
+  background:#161d28;color:#aab6c9;cursor:pointer;
+}
+.chip .tok{font-family:"Cambria Math","Segoe UI Symbol","Noto Sans Math",sans-serif;font-size:14px}
+.chip .score{font-size:11px;color:#7f8ba0;background:#0e141d;border-radius:5px;padding:1px 5px}
+.chip.roman{background:rgba(62,207,142,.12);border-color:rgba(62,207,142,.5);color:#a8f0cd}
+.chip.roman .score{color:#3ecf8e}
+.chip.eng{opacity:.85}
+.chip.overridden{outline:1px dashed var(--violet);outline-offset:1px}
+.chip:hover{transform:translateY(-1px)}
+.empty{color:var(--muted);font-size:13px;padding:6px 2px}
+.help{max-width:1180px;margin:16px auto 0}
+.help summary{cursor:pointer;font-size:14px;color:#cfd8e8;padding:4px 2px;font-weight:600}
+.help-body{color:#aab6c9;font-size:13px;line-height:1.85;padding:10px 4px 6px}
+.help-body code{background:#1b2230;border:1px solid #2a3445;border-radius:5px;padding:1px 5px;font-size:12px}
+.help-body ul{margin:8px 0 0;padding-left:20px}
+.help-body li{margin:4px 0}
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);
+  background:#1d2737;border:1px solid #33415a;color:#dfe7f5;
+  padding:9px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;
+  transition:.2s;box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){.grid{grid-template-columns:1fr}textarea{min-height:220px}}
+@media (max-width:560px){
+  body{padding:18px 12px 60px}
+  .head-actions{flex-wrap:wrap;justify-content:flex-end}
+  .stats{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-top">
+    <h1>罗马数字 / 英文 / 数字 <span>字体转换器</span></h1>
+    <span class="version" id="appVersion"></span>
+  </div>
+  <p class="sub">粘贴文本 → 数字变 <code>０１２…</code>，字母数字混合变 <code>𝙰𝟷𝚟𝟸…</code>，罗马数字变 <code>𝙸 𝚅 𝚇…</code>，其余英文变 <code>𝐴𝑏𝑐…</code>。可直接用于 B 站标题 / 简介。</p>
+</header>
+
+<main class="grid">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>输入</h2>
+      <button id="sampleBtn" class="ghost">载入示例</button>
+    </div>
+    <textarea id="input" spellcheck="false" placeholder="在此粘贴文本…"></textarea>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>输出</h2>
+      <div class="head-actions">
+        <span id="stats" class="stats"></span>
+        <button id="copyBtn" class="primary">复制结果</button>
+      </div>
+    </div>
+    <textarea id="output" readonly spellcheck="false" placeholder="转换结果会实时显示在这里"></textarea>
+    <div class="row">
+      <button id="clearBtn" class="ghost">清空</button>
+      <button id="resetBtn" class="ghost">重置手动修正</button>
+    </div>
+  </section>
+</main>
+
+<section class="panel fonts">
+  <div class="panel-head">
+    <h2>替换字体</h2>
+    <span class="hint">选择后自动保存为默认 · 混合串有独立字体选项</span>
+  </div>
+  <div class="font-grid">
+    <label class="font-ctl">
+      <span>英文</span>
+      <select id="fontEnglish"></select>
+      <em class="font-preview" id="previewEnglish"></em>
+    </label>
+    <label class="font-ctl">
+      <span>罗马数字</span>
+      <select id="fontRoman"></select>
+      <em class="font-preview" id="previewRoman"></em>
+    </label>
+    <label class="font-ctl">
+      <span>数字</span>
+      <select id="fontDigit"></select>
+      <em class="font-preview" id="previewDigit"></em>
+    </label>
+    <label class="font-ctl">
+      <span>混合（字母数字）</span>
+      <select id="fontMixed"></select>
+      <em class="font-preview" id="previewMixed"></em>
+    </label>
+    <button id="resetSettings" class="ghost reset-settings">恢复内置默认</button>
+  </div>
+</section>
+
+<section class="panel controls">
+  <label class="ctl">
+    <span>检测模式</span>
+    <select id="mode">
+      <option value="conservative">保守（只转明确上下文）</option>
+      <option value="standard" selected>标准（推荐）</option>
+      <option value="aggressive">激进（尽量都转）</option>
+    </select>
+  </label>
+  <label class="ctl">
+    <span>空行处理</span>
+    <select id="blankMode">
+      <option value="remove" selected>删除空行（默认）</option>
+      <option value="collapse">最多留一个空行</option>
+      <option value="keep">保留原样</option>
+    </select>
+  </label>
+  <label class="ctl check">
+    <input type="checkbox" id="allowSingle" checked>
+    <span>允许单字母 I / V / X … 作为罗马数字（需上下文）</span>
+  </label>
+  <label class="ctl check">
+    <input type="checkbox" id="showAll" checked>
+    <span>显示全部候选词</span>
+  </label>
+</section>
+
+<section class="panel detect">
+  <div class="panel-head">
+    <h2>检测详情</h2>
+    <span class="hint">绿 = 判为罗马数字 · 灰 = 判为英文 · 点击标签可手动切换</span>
+  </div>
+  <div id="chips" class="chips"></div>
+</section>
+
+<details class="panel help">
+  <summary>使用说明与已知限制</summary>
+  <div class="help-body">
+    <p><b>转换规则</b></p>
+    <ul>
+      <li>数字 0–9 → 全角 <code>０–９</code>（U+FF10–FF19）。</li>
+      <li>全角数字/字母（１２３、ＡＢＣ）会先归一化成普通数字/英文，再按所选字体转换。</li>
+      <li>字母数字混合串（v2、4k60、H2O、F-16、COVID-19）→ 等宽 <code>𝙰–𝚉 / 𝚊–𝚣 / 𝟶–𝟿</code>（U+1D670 起）。</li>
+      <li>判定为罗马数字的词 → 等宽 <code>𝙰–𝚉</code>（U+1D670–1D689），整词转换。</li>
+      <li>Unicode 罗马数字字符（Ⅰ–Ⅻ、Ⅼ–Ⅿ、ⅰ–ⅿ）→ 等宽；中文后接的罗马数字（进程II、第II章）也优先按罗马数字处理。</li>
+      <li>其余英文 → 数学斜体 <code>𝐴–𝑍 / 𝑎–𝑧</code>（小写 h 用 <code>ℎ</code>，因为 U+1D455 被 Unicode 保留）。</li>
+    </ul>
+    <p><b>罗马数字怎么判</b>：先要求整词只含 <code>I V X L C D M</code> 且符合标准写法（如 IV、XIV、MMXXIV）；再看上下文——前/后是 Chapter、Section、War、Super Bowl、Pope、人名等，或处于 <code>I, II, III</code> 这类列表序列中，就判为罗马数字。常见英文词（mix、div、cd、dc、iv、vi 等）默认不转。</p>
+    <p><b>空行处理</b>：从 B 站复制的内容常带 <code>\r\n</code>、行尾空格、零宽字符或额外空行。工具会先统一换行、去掉行尾空格和零宽字符，再按“空行处理”选项压缩空行；默认“删除空行”。</p>
+    <p><b>替换字体</b>：英文、罗马数字、数字、字母数字混合串可分别选择字体，选择会自动保存在浏览器（localStorage），下次打开继续生效；“恢复内置默认”会重置字体、检测模式、空行和复选框（字体回到 数学斜体 / 等宽 Monospace / 全角 / 等宽）。混合串默认等宽。已经是伪字体的字符（如 <code>𝐵𝑒𝑡𝑡𝑒𝑟</code>、<code>𝟐𝟎𝟐𝟒</code>、<code>Ⓐ</code>）会先还原成普通字母/数字，再按当前字体设置重新转换。</p>
+    <p><b>手动修正</b>：下方“检测详情”里点击任意标签即可切换判定，输出实时更新；输入内容变化后手动修正会重置。</p>
+    <p><b>已知限制</b>：纯文本无法 100% 判断。“Malcolm X”“X-Men”“iPhone X”“Model X” 默认按字母处理；单字母只有 I/V/X 参与上下文加分，C/D/L/M 单字母默认按英文处理（所以 “Grade C”“Type C” 不会被误转）；“IIII” 这类非标准写法不会被识别；ↀ–ↈ 这类扩展罗马数字字符不转换。这些字符属于 SMP，B 站标题按 2 个字计，且旧设备可能显示为方框。</p>
+  </div>
+</details>
+
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<script>/*__CORE__*/</script>
+<script>/*__UI__*/</script>
+</body>
+</html>
