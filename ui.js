@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // 版本号手动记录，构建脚本只读取，不自动生成/递增
-  var APP_VERSION = '1.1.0';
+  var APP_VERSION = '1.2.0';
 
   var inputEl = $('input');
   var outputEl = $('output');
@@ -16,6 +16,7 @@
   var singleEl = $('allowSingle');
   var showAllEl = $('showAll');
   var autoSelectEl = $('autoSelect');
+  var autoSelectInputEl = $('autoSelectInput');
   var fontEnglishEl = $('fontEnglish');
   var fontRomanEl = $('fontRoman');
   var fontDigitEl = $('fontDigit');
@@ -105,7 +106,8 @@
       blankLines: blankEl.value,
       allowSingle: singleEl.checked,
       showAll: showAllEl.checked,
-      autoSelect: autoSelectEl.checked
+      autoSelect: autoSelectEl.checked,
+      autoSelectInput: autoSelectInputEl.checked
     };
   }
 
@@ -132,6 +134,7 @@
     singleEl.checked = s.allowSingle !== false;
     showAllEl.checked = s.showAll !== false;
     autoSelectEl.checked = s.autoSelect !== false;
+    autoSelectInputEl.checked = s.autoSelectInput !== false;
   }
 
   function onSettingsChange() {
@@ -152,7 +155,8 @@
       blankLines: DEFAULT_BLANK,
       allowSingle: true,
       showAll: true,
-      autoSelect: true
+      autoSelect: true,
+      autoSelectInput: true
     });
     onSettingsChange();
     toast('已恢复内置默认');
@@ -261,6 +265,38 @@
     schedule();
   });
   autoSelectEl.addEventListener('change', onSettingsChange);
+  autoSelectInputEl.addEventListener('change', onSettingsChange);
+
+  // 切出窗口后，回来时自动选中输入框，方便直接 Ctrl+V 覆盖旧内容
+  var blurLeft = false;
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('blur', function () {
+      blurLeft = true;
+      try { inputEl.setSelectionRange(0, inputEl.value.length); } catch (e) {}
+    });
+    window.addEventListener('focus', function () {
+      if (!blurLeft) return;
+      blurLeft = false;
+      if (autoSelectInputEl.checked) {
+        inputEl.focus();
+        inputEl.select();
+      }
+    });
+  }
+  // 切换标签页时 window blur/focus 不一定触发，补一个 visibilitychange
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') {
+        blurLeft = true;
+      } else if (blurLeft) {
+        blurLeft = false;
+        if (autoSelectInputEl.checked) {
+          inputEl.focus();
+          inputEl.select();
+        }
+      }
+    });
+  }
   fontEnglishEl.addEventListener('change', onSettingsChange);
   fontRomanEl.addEventListener('change', onSettingsChange);
   fontDigitEl.addEventListener('change', onSettingsChange);
