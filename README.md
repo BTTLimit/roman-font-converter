@@ -3,6 +3,8 @@
 把文本里的数字、英文、罗马数字换成数学风格字符，直接粘进 B 站标题 / 简介就能用。
 单文件、纯前端、离线可用、不联网。
 
+**在线使用**：<https://bttlimit.github.io/roman-font-converter/>
+
 ![截图](docs/screenshot.png)
 
 ## 效果
@@ -16,7 +18,7 @@
 
 ## 使用
 
-1. 打开在线版（GitHub Pages），或下载 `index.html` 双击用浏览器打开。
+1. 打开 <https://bttlimit.github.io/roman-font-converter/>，或下载 `dist/` 里的单文件 HTML 双击打开。
 2. 粘贴文本，右侧即是转换结果。
 3. 点“复制”按钮，粘到 B 站。
 
