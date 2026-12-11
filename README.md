@@ -51,6 +51,8 @@ node ui-persist-smoke.js # 设置持久化冒烟
 
 见 [CHANGELOG.md](CHANGELOG.md)；命名与升版规则见 [VERSIONING.md](VERSIONING.md)。
 
+- 各版本的单文件下载：[Releases](https://github.com/BTTLimit/roman-font-converter/releases)
+
 ## 仓库说明
 
 本仓库的历史是**事后重建**的：`v1.0.0` / `v1.1.0` 两个提交的源码，由当时的发行版 HTML 反解还原（`roman-core.js` / `ui.js` / `template.html`），并用 `build.py` 验证过**可字节级复现**原文件；`v1.2.0` 的源码是开发原物。之后每个版本都会是真实提交。
